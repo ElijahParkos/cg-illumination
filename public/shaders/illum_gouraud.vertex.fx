@@ -27,9 +27,22 @@ out vec3 diffuse_illum;
 out vec3 specular_illum;
 
 void main() {
-    // Pass diffuse and specular illumination onto the fragment shader
-    diffuse_illum = vec3(0.0, 0.0, 0.0);
-    specular_illum = vec3(0.0, 0.0, 0.0);
+    // Calculate variables shared between diffuse and specular
+    vec3 light_pos = light_positions[0];
+    vec3 light_color = light_colors[0];
+
+    vec3 N = normalize(normal);
+    vec3 L = normalize(position-light_pos);
+    float angle = dot(N,L);
+    angle = max(0.0, angle);
+
+    // Calculate diffuse illumination
+    diffuse_illum = light_color*angle; // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
+
+    // Calculate specular illumination
+    vec3 R = (2.0*angle*N) -  L;
+    vec3 V = normalize(position-camera_position);
+    specular_illum = light_color*pow(max(0.0,dot(R,V)),mat_shininess); // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
 
     // Pass vertex texcoord onto the fragment shader
     model_uv = uv;
