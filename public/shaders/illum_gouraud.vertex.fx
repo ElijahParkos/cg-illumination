@@ -32,7 +32,7 @@ void main() {
     vec3 light_color = light_colors[0];
 
     vec3 N = normalize(normal);
-    vec3 L = normalize(position-light_pos);
+    vec3 L = normalize(light_pos - position);
     float angle = dot(N,L);
     angle = max(0.0, angle);
 
@@ -41,7 +41,7 @@ void main() {
 
     // Calculate specular illumination
     vec3 R = (2.0*angle*N) -  L;
-    vec3 V = normalize(position-camera_position);
+    vec3 V = normalize(camera_position - position);
     specular_illum = light_color*pow(max(0.0,dot(R,V)),mat_shininess); // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
 
     // Pass vertex texcoord onto the fragment shader
