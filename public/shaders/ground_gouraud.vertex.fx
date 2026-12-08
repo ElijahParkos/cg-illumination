@@ -36,11 +36,17 @@ void main() {
     float d = 2.0 * height_scalar * (texture(heightmap, uv).x - 0.5);
     vec3 displaced_pos = vec3(position.x, position.y + d, position.z);
 
+    // Convert position to world, so that the coordinate systems between the camera/lights align
+    vec3 world_pos = (world * vec4(displaced_pos, 1.0)).xyz;
+
+    // Also keep track of the original position in world coordinates (this will be used for the neighbor calculations)
+    vec3 original_world_pos = (world * vec4(position, 1.0)).xyz;
+
     // Calculate the sample positions for nearby vertices
     ivec2 heightmap_size = textureSize(heightmap, 0);
     float offset_horizontal = 1.0 / float(heightmap_size.x);
     float offset_vertical = 1.0 / float(heightmap_size.y);
-    float flip = 1.0;
+    float flip = 1.0; // When we go backwards (left/down instead of right/up), the tangent or bitangent will be be backwards, so we'll need to flip the final normal
 
     vec2 neighbor1_uv; // Neighbor 1 will be one pixel to the right (or left, if it is on the right edge)
     if(uv.x + offset_horizontal <= 1.0) {
@@ -58,19 +64,23 @@ void main() {
         flip *= -1.0;
     }
 
+    // If we think of the uv coordinates as percentages of where the vertex is,
+    // then the difference between neighbor and original uv times the ground size
+    // will give us the difference between the actual vertex's position and the neighbor's position
     float offset_x = (neighbor1_uv.x - uv.x) * ground_size.x;
     float offset_z = (neighbor2_uv.y - uv.y) * ground_size.y;
+
     float offset_y1 = 2.0 * height_scalar * (texture(heightmap, neighbor1_uv).x - 0.5);
     float offset_y2 = 2.0 * height_scalar * (texture(heightmap, neighbor2_uv).x - 0.5);
 
-    vec3 world_pos = (world * vec4(displaced_pos, 1.0)).xyz;
-
-    vec3 neighbor1 = vec3(world_pos.x + offset_x, world_pos.y + offset_y1 - d, world_pos.z);
-    vec3 neighbor2 = vec3(world_pos.x, world_pos.y + offset_y2 - d, world_pos.z + offset_z);; 
+    // We need to use the original position (rather than displaced) to calculate neighbor positions
+    vec3 neighbor1 = vec3(original_world_pos.x + offset_x, original_world_pos.y + offset_y1, original_world_pos.z);
+    vec3 neighbor2 = vec3(original_world_pos.x, original_world_pos.y + offset_y2, original_world_pos.z + offset_z);; 
 
 
     vec3 tangent = neighbor1 - world_pos;
     vec3 bitangent = neighbor2 - world_pos;
+    // For some reason, I had to swap tangent and bitangent?
     vec3 N = normalize(cross(bitangent, tangent)) * flip;
 
 
@@ -80,10 +90,9 @@ void main() {
 
     vec3 L = normalize(light_pos - world_pos);
     float angle = dot(N, L);
-    angle = max(0.0, angle);
 
     // Calculate diffuse illumination
-    diffuse_illum = light_color * angle; // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
+    diffuse_illum = light_color * max(0.0, angle); // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
 
     // Calculate specular illumination
     vec3 R = (2.0 * angle * N) - L;

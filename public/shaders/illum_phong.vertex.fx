@@ -20,10 +20,11 @@ out vec3 model_normal;
 out vec2 model_uv;
 
 void main() {
+    vec3 world_pos = (world * vec4(position, 1.0)).xyz;
     // Pass vertex position onto the fragment shader
-    model_position = position;
+    model_position = world_pos;
     // Pass vertex normal onto the fragment shader
-    model_normal = normalize(normal);
+    model_normal = normalize(mat3(world) * normal);;
     // Pass vertex texcoord onto the fragment shader
     model_uv = uv;
 
