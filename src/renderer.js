@@ -7,6 +7,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { KeyboardEventTypes } from '@babylonjs/core';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
@@ -118,6 +119,30 @@ class Renderer {
             // update uniforms in shader programs
             this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
             this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
+        });
+
+        scene.onKeyboardObservable.add((kbInfo) => {
+            switch (kbInfo.type) {
+                case KeyboardEventTypes.KEYDOWN:
+                    if(kbInfo.event.key === "w") {
+                        scene.lights[this.active_light].position.z -= 0.2;
+                    }
+                    if(kbInfo.event.key === "s") {
+                        scene.lights[this.active_light].position.z += 0.2;
+                    }
+                    if(kbInfo.event.key === "a") {
+                        scene.lights[this.active_light].position.x -= 0.2;
+                    }
+                    if(kbInfo.event.key === "d") {
+                        scene.lights[this.active_light].position.x += 0.2;
+                    }
+                    if(kbInfo.event.key === "f") {
+                        scene.lights[this.active_light].position.y -= 0.2;
+                    }
+                    if(kbInfo.event.key === "r") {
+                        scene.lights[this.active_light].position.y += 0.2;
+                    }
+            }
         });
     }
 
