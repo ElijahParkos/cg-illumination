@@ -114,7 +114,7 @@ class Renderer {
         scene.onBeforeRenderObservable.add(() => {
             // update models and lights here (if needed)
             // ...
-
+            
             // update uniforms in shader programs
             this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
             this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
@@ -134,6 +134,7 @@ class Renderer {
         });
         shader.setArray3('light_positions', light_positions);
         shader.setColor3Array('light_colors', light_colors);
+        shader.setInt('active_light', this.active_light);
     }
 
     getActiveScene() {

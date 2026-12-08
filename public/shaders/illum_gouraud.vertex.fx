@@ -20,6 +20,7 @@ uniform vec3 camera_position;
 uniform int num_lights;
 uniform vec3 light_positions[8];
 uniform vec3 light_colors[8]; // Ip
+uniform int active_light;
 
 // Output
 out vec2 model_uv;
@@ -28,8 +29,8 @@ out vec3 specular_illum;
 
 void main() {
     // Calculate variables shared between diffuse and specular
-    vec3 light_pos = light_positions[0];
-    vec3 light_color = light_colors[0];
+    vec3 light_pos = light_positions[active_light];
+    vec3 light_color = light_colors[active_light];
 
     vec3 N = normalize(normal);
     vec3 L = normalize(light_pos - position);

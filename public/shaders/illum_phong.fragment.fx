@@ -19,14 +19,15 @@ uniform vec3 ambient; // Ia
 uniform int num_lights;
 uniform vec3 light_positions[8];
 uniform vec3 light_colors[8]; // Ip
+uniform int active_light;
 
 // Output
 out vec4 FragColor;
 
 void main() {
     // Color
-    vec3 light_pos = light_positions[0];
-    vec3 light_col = light_colors[0];
+    vec3 light_pos = light_positions[active_light];
+    vec3 light_col = light_colors[active_light];
 
     vec3 model_color = mat_color * texture(mat_texture, model_uv).rgb;
 

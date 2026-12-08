@@ -24,7 +24,7 @@ function createBasicMaterial(name, scene) {
     let basic_mat = new ShaderMaterial(name, scene, {vertex: name, fragment: name}, {
         attributes: ['position', 'normal', 'uv'],
         uniforms: ['world', 'view', 'projection', 'mat_color', 'mat_specular', 'mat_shininess', 'texture_scale',
-                    'camera_position', 'ambient', 'num_lights', 'light_positions', 'light_colors'],
+                    'camera_position', 'ambient', 'num_lights', 'light_positions', 'light_colors', 'active_light'],
         samplers: ['mat_texture']
     });
     basic_mat.backFaceCulling = false;
@@ -45,7 +45,7 @@ function createGroundMaterial(name, scene) {
         attributes: ['position', 'uv'],
         uniforms: ['world', 'view', 'projection', 'mat_color', 'mat_specular', 'mat_shininess', 'ground_size',
                     'height_scalar', 'texture_scale', 'camera_position', 'ambient', 'num_lights', 'light_positions',
-                    'light_colors'],
+                    'light_colors', 'active_light'],
         samplers: ['mat_texture', 'heightmap']
     });
     ground_mat.backFaceCulling = false;
