@@ -23,6 +23,7 @@ uniform vec3 camera_position;
 uniform int num_lights;
 uniform vec3 light_positions[8];
 uniform vec3 light_colors[8]; // Ip
+uniform int active_light;
 
 // Output
 out vec2 model_uv;
@@ -30,16 +31,69 @@ out vec3 diffuse_illum;
 out vec3 specular_illum;
 
 void main() {
-    // Get initial position of vertex (prior to height displacement)
-    vec4 world_pos = world * vec4(position, 1.0);
+    // Calculate the heightmap displacement
+    // We can use just the x component of the color, since grayscale values have the same r, g, and b components
+    float d = 2.0 * height_scalar * (texture(heightmap, uv).x - 0.5);
+    vec3 displaced_pos = vec3(position.x, position.y + d, position.z);
 
-    // Pass diffuse and specular illumination onto the fragment shader
-    diffuse_illum = vec3(0.0, 0.0, 0.0);
-    specular_illum = vec3(0.0, 0.0, 0.0);
+    // Calculate the sample positions for nearby vertices
+    ivec2 heightmap_size = textureSize(heightmap, 0);
+    float offset_horizontal = 1.0 / float(heightmap_size.x);
+    float offset_vertical = 1.0 / float(heightmap_size.y);
+    float flip = 1.0;
+
+    vec2 neighbor1_uv; // Neighbor 1 will be one pixel to the right (or left, if it is on the right edge)
+    if(uv.x + offset_horizontal <= 1.0) {
+        neighbor1_uv = vec2(uv.x + offset_horizontal, uv.y);
+    } else {
+        neighbor1_uv = vec2(uv.x - offset_horizontal, uv.y);
+        flip *= -1.0;
+    }
+
+    vec2 neighbor2_uv; // Neighbor 2 will be one pixel up (or down, if it is on the top edge)
+    if(uv.y + offset_vertical <= 1.0) {
+        neighbor2_uv = vec2(uv.x, uv.y + offset_vertical);
+    } else {
+        neighbor2_uv = vec2(uv.x, uv.y - offset_vertical);
+        flip *= -1.0;
+    }
+
+    float offset_x = (neighbor1_uv.x - uv.x) * ground_size.x;
+    float offset_z = (neighbor2_uv.y - uv.y) * ground_size.y;
+    float offset_y1 = 2.0 * height_scalar * (texture(heightmap, neighbor1_uv).x - 0.5);
+    float offset_y2 = 2.0 * height_scalar * (texture(heightmap, neighbor2_uv).x - 0.5);
+
+    vec3 world_pos = (world * vec4(displaced_pos, 1.0)).xyz;
+
+    vec3 neighbor1 = vec3(world_pos.x + offset_x, world_pos.y + offset_y1 - d, world_pos.z);
+    vec3 neighbor2 = vec3(world_pos.x, world_pos.y + offset_y2 - d, world_pos.z + offset_z);; 
+
+
+    vec3 tangent = neighbor1 - world_pos;
+    vec3 bitangent = neighbor2 - world_pos;
+    vec3 N = normalize(cross(bitangent, tangent)) * flip;
+
+
+    // Calculate variables shared between diffuse and specular
+    vec3 light_pos = light_positions[active_light];
+    vec3 light_color = light_colors[active_light];
+
+    vec3 L = normalize(light_pos - world_pos);
+    float angle = dot(N, L);
+    angle = max(0.0, angle);
+
+    // Calculate diffuse illumination
+    diffuse_illum = light_color * angle; // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
+
+    // Calculate specular illumination
+    vec3 R = (2.0 * angle * N) - L;
+    vec3 V = normalize(camera_position - world_pos);
+    specular_illum = light_color*pow(max(0.0, dot(R ,V)), mat_shininess); // Still needs to be multiplied component-wise by reflection coefficient in the fragment shader
 
     // Pass vertex texcoord onto the fragment shader
     model_uv = uv;
-
+    
+    
     // Transform and project vertex from 3D world-space to 2D screen-space
-    gl_Position = projection * view * world_pos;
+    gl_Position = projection * view * vec4(world_pos, 1.0);
 }

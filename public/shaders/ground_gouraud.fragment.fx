@@ -20,6 +20,10 @@ out vec4 FragColor;
 void main() {
     vec3 model_color = mat_color * texture(mat_texture, model_uv).rgb;
     
+    // Calculate all three types of lighting
+    vec3 final_ambient = ambient * model_color;
+    vec3 final_diffuse = diffuse_illum * model_color;
+    vec3 final_specular = specular_illum * mat_specular;
     // Color
-    FragColor = vec4(model_color, 1.0);
+    FragColor = vec4(final_ambient+final_diffuse+final_specular, 1.0);
 }
