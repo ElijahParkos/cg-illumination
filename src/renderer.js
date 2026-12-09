@@ -31,7 +31,7 @@ class Renderer {
             },
             {
                 scene: new Scene(this.engine),
-                background_color: new Color4(0.1, 0.1, 0.1, 1.0),
+                background_color: new Color4(0.55, 0.8, 0.92, 1.0),
                 materials: null,
                 ground_subdivisions: [50, 50],
                 ground_mesh: null,
@@ -322,6 +322,62 @@ class Renderer {
         box.material = materials['illum_' + this.shading_alg];
         current_scene.models.push(box);
 
+        let customMesh = new Mesh('custom', scene);
+        let positions = [2, 2, 1,
+                         3, 3, 0,
+                         4, 2, 1,
+                         5, 3, 0,
+                         6, 2, 1,
+                         2, 1, 1,
+                         6, 1, 1,
+                         4, 0, 0,
+                         2, 2, -1, 
+                         2, 1, -1,
+                         4, 2, -1,
+                         6, 2, -1,
+                         6, 1, -1
+                        ];
+        let indices = [0, 1, 2,
+                       2, 3, 4,
+                       0, 4, 5,
+                       4, 5, 6,
+                       5, 6, 7,
+                       0, 1, 8,
+                       0, 8, 9,
+                       0, 5, 9,
+                       5, 7, 9,
+                       1, 8, 10,
+                       1, 2, 10,
+                       3, 10, 11,
+                       3, 4, 11,
+                       2, 3, 10,
+                       8, 11, 12,
+                       8, 9, 12,
+                       7, 9, 12,
+                       4, 6, 11,
+                       6, 11, 12,
+                       6, 7, 12
+                      ];
+        //Empty array to contain calculated values or normals added
+        let normals = [];
+        //Calculations of normals added
+        VertexData.ComputeNormals(positions, indices, normals);
+        let vertexData = new VertexData();
+        vertexData.positions = positions;
+        vertexData.indices = indices;
+        vertexData.normals = normals; //Assignment of normal to vertexData added
+        vertexData.applyToMesh(customMesh, true);
+        customMesh.position = new Vector3(-4, 0, -5);
+        customMesh.metadata = {
+            mat_color: new Color3(0.35, 0.02, 0.02),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.8, 0.8, 0.8),
+            mat_shininess: 5,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        customMesh.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(customMesh);
+
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => {
             // update models and lights here (if needed)
@@ -416,12 +472,111 @@ class Renderer {
         // }
         // box.material = materials['illum_' + this.shading_alg];
         // current_scene.models.push(box);
-        let cylinder = CreateCylinder('cylinder', {height: 3, diameter: 1}, scene);
-        cylinder.position = new Vector3(0, 0, 0);
+        let cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
+        cylinder.position = new Vector3(-2, 0, -2);
         cylinder.metadata = {
-            mat_color: new Color3(0.5, 0.1, 0.8),
+            mat_color: new Color3(0.22, 0.17, 0.11),
             mat_texture: white_texture,
-            mat_specular: new Color3(0.6, 0.6, 0.6),
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
+        cylinder.position = new Vector3(-2, 2, -2);
+        cylinder.metadata = {
+            mat_color: new Color3(0.11, 0.37, 0.14),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
+        cylinder.position = new Vector3(2, 0, 2);
+        cylinder.metadata = {
+            mat_color: new Color3(0.22, 0.17, 0.11),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
+        cylinder.position = new Vector3(2, 2, 2);
+        cylinder.metadata = {
+            mat_color: new Color3(0.11, 0.37, 0.14),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
+        cylinder.position = new Vector3(-3, 0, 4);
+        cylinder.metadata = {
+            mat_color: new Color3(0.22, 0.17, 0.11),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
+        cylinder.position = new Vector3(-3, 2, 4);
+        cylinder.metadata = {
+            mat_color: new Color3(0.11, 0.37, 0.14),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
+        cylinder.position = new Vector3(5, 0, -5);
+        cylinder.metadata = {
+            mat_color: new Color3(0.22, 0.17, 0.11),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
+        cylinder.position = new Vector3(5, 2, -5);
+        cylinder.metadata = {
+            mat_color: new Color3(0.11, 0.37, 0.14),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
+        cylinder.position = new Vector3(-6, 0, -7);
+        cylinder.metadata = {
+            mat_color: new Color3(0.22, 0.17, 0.11),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        cylinder.material = materials['illum_' + this.shading_alg];
+
+        cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
+        cylinder.position = new Vector3(-6, 2, -7);
+        cylinder.metadata = {
+            mat_color: new Color3(0.11, 0.37, 0.14),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
             mat_shininess: 2,
             texture_scale: new Vector2(1.0, 1.0)
         }
