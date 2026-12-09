@@ -7,7 +7,7 @@ import { Texture } from '@babylonjs/core/Materials/Textures/texture';
 import { RawTexture } from '@babylonjs/core/Materials/Textures/rawTexture';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
-import { CreateCylinder, KeyboardEventTypes, vertexColorMixing } from '@babylonjs/core';
+import { CreateCylinder, CreatePolygon, KeyboardEventTypes, vertexColorMixing } from '@babylonjs/core';
 import { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 
@@ -43,6 +43,17 @@ class Renderer {
             {
                 scene: new Scene(this.engine),
                 background_color: new Color4(0.1, 0.1, 0.1, 1.0),
+                materials: null,
+                ground_subdivisions: [50, 50],
+                ground_mesh: null,
+                camera: null,
+                ambient: new Color3(0.2, 0.2, 0.2),
+                lights: [],
+                models: []
+            },
+            {
+                scene: new Scene(this.engine),
+                background_color: new Color4(0.55, 0.8, 0.92, 1.0),
                 materials: null,
                 ground_subdivisions: [50, 50],
                 ground_mesh: null,
@@ -163,8 +174,8 @@ class Renderer {
                          6, 2, -1,
                          6, 1, -1
                         ];
-        let indices = [0, 1, 2,
-                       2, 3, 4,
+        let indices = [0, 2, 1,
+                       2, 4, 3,
                        0, 4, 5,
                        4, 5, 6,
                        5, 6, 7,
@@ -266,13 +277,14 @@ class Renderer {
         current_scene.lights.push(light0);
 
         let light1 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
-        light1.diffuse = new Color3(1.0, 1.0, 1.0);
-        light1.specular = new Color3(1.0, 1.0, 1.0);
+        light1.diffuse = new Color3(1.0, 0.87, 0.32);
+        light1.specular = new Color3(1.0, 0.87, 0.32);
         current_scene.lights.push(light1);
 
         // Create ground mesh
         let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
         let ground_heightmap = new Texture(BASE_URL + 'heightmaps/default.png', scene);
+        let concrete_texture = new Texture(BASE_URL + 'textures/texture.avif', scene);
         ground_mesh.scaling = new Vector3(20.0, 1.0, 20.0);
         ground_mesh.metadata = {
             mat_color: new Color3(0.10, 0.65, 0.15),
@@ -291,7 +303,7 @@ class Renderer {
         box.position = new Vector3(-3, 1, 2.0);
         box.metadata = {
             mat_color: new Color3(0.35, 0.34, 0.32),
-            mat_texture: white_texture,
+            mat_texture: concrete_texture,
             mat_specular: new Color3(0.4, 0.4, 0.4),
             mat_shininess: 4,
             texture_scale: new Vector2(1.0, 1.0)
@@ -303,7 +315,7 @@ class Renderer {
         box.position = new Vector3(0, 4.5, 2.0);
         box.metadata = {
             mat_color: new Color3(0.35, 0.34, 0.32),
-            mat_texture: white_texture,
+            mat_texture: concrete_texture,
             mat_specular: new Color3(0.4, 0.4, 0.4),
             mat_shininess: 4,
             texture_scale: new Vector2(1.0, 1.0)
@@ -314,7 +326,7 @@ class Renderer {
         box.position = new Vector3(3, 1, 2.0);
         box.metadata = {
             mat_color: new Color3(0.35, 0.34, 0.32),
-            mat_texture: white_texture,
+            mat_texture: concrete_texture,
             mat_specular: new Color3(0.4, 0.4, 0.4),
             mat_shininess: 4,
             texture_scale: new Vector2(1.0, 1.0)
@@ -337,8 +349,8 @@ class Renderer {
                          6, 2, -1,
                          6, 1, -1
                         ];
-        let indices = [0, 1, 2,
-                       2, 3, 4,
+        let indices = [0, 2, 1,
+                       2, 4, 3,
                        0, 4, 5,
                        4, 5, 6,
                        5, 6, 7,
@@ -434,7 +446,7 @@ class Renderer {
         current_scene.camera.maxZ = 100.0;
 
         // Create point light sources
-        let light0 = new PointLight('light0', new Vector3(1.0, 1.0, 5.0), scene);
+        let light0 = new PointLight('light0', new Vector3(1.0, 3.0, 5.0), scene);
         light0.diffuse = new Color3(1.0, 0.2, 0.2);
         light0.specular = new Color3(1.0, 0.2, 0.2);
         current_scene.lights.push(light0);
@@ -460,18 +472,6 @@ class Renderer {
         ground_mesh.material = materials['ground_' + this.shading_alg];
         
         // Create other models
-
-        // let box = CreateBox('box', {width: 4, height: 10, depth: 4}, scene);
-        // box.position = new Vector3(-5.0, 5, 2.0);
-        // box.metadata = {
-        //     mat_color: new Color3(0.35, 0.34, 0.32),
-        //     mat_texture: white_texture,
-        //     mat_specular: new Color3(0.4, 0.4, 0.4),
-        //     mat_shininess: 4,
-        //     texture_scale: new Vector2(1.0, 1.0)
-        // }
-        // box.material = materials['illum_' + this.shading_alg];
-        // current_scene.models.push(box);
         let cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
         cylinder.position = new Vector3(-2, 0, -2);
         cylinder.metadata = {
@@ -482,6 +482,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
         cylinder.position = new Vector3(-2, 2, -2);
@@ -493,6 +494,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
         cylinder.position = new Vector3(2, 0, 2);
@@ -504,6 +506,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
         cylinder.position = new Vector3(2, 2, 2);
@@ -515,6 +518,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
         cylinder.position = new Vector3(-3, 0, 4);
@@ -526,6 +530,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
         cylinder.position = new Vector3(-3, 2, 4);
@@ -537,6 +542,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
         cylinder.position = new Vector3(5, 0, -5);
@@ -548,6 +554,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
         cylinder.position = new Vector3(5, 2, -5);
@@ -559,6 +566,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 2, diameter: 1}, scene);
         cylinder.position = new Vector3(-6, 0, -7);
@@ -570,6 +578,7 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
 
         cylinder = CreateCylinder('cylinder', {height: 4, diameterBottom: 3, diameterTop: 0}, scene);
         cylinder.position = new Vector3(-6, 2, -7);
@@ -581,6 +590,114 @@ class Renderer {
             texture_scale: new Vector2(1.0, 1.0)
         }
         cylinder.material = materials['illum_' + this.shading_alg];
+        current_scene.models.push(cylinder);
+
+        // Animation function - called before each frame gets rendered
+        scene.onBeforeRenderObservable.add(() => {
+            // update models and lights here (if needed)
+            // ...
+            
+            // update uniforms in shader programs
+            this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
+            this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
+        });
+
+        scene.onKeyboardObservable.add((kbInfo) => {
+            switch (kbInfo.type) {
+                case KeyboardEventTypes.KEYDOWN:
+                    if(kbInfo.event.key === "w") {
+                        scene.lights[this.active_light].position.z -= 0.2;
+                    }
+                    if(kbInfo.event.key === "s") {
+                        scene.lights[this.active_light].position.z += 0.2;
+                    }
+                    if(kbInfo.event.key === "a") {
+                        scene.lights[this.active_light].position.x -= 0.2;
+                    }
+                    if(kbInfo.event.key === "d") {
+                        scene.lights[this.active_light].position.x += 0.2;
+                    }
+                    if(kbInfo.event.key === "f") {
+                        scene.lights[this.active_light].position.y -= 0.2;
+                    }
+                    if(kbInfo.event.key === "r") {
+                        scene.lights[this.active_light].position.y += 0.2;
+                    }
+            }
+        });
+    }
+
+    createScene3(scene_idx) {
+        let current_scene = this.scenes[scene_idx];
+        let scene = current_scene.scene;
+        let materials = current_scene.materials;
+        let ground_mesh = current_scene.ground_mesh;
+
+        // Set scene-wide / environment values
+        scene.clearColor = current_scene.background_color;
+        scene.ambientColor = current_scene.ambient;
+        scene.useRightHandedSystem = true;
+
+        // Create camera
+        current_scene.camera = new UniversalCamera('camera', new Vector3(0.0, 1.8, 10.0), scene);
+        current_scene.camera.setTarget(new Vector3(0.0, 1.8, 0.0));
+        current_scene.camera.upVector = new Vector3(0.0, 1.0, 0.0);
+        current_scene.camera.attachControl(this.canvas, true);
+        current_scene.camera.fov = 35.0 * (Math.PI / 180);
+        current_scene.camera.minZ = 0.1;
+        current_scene.camera.maxZ = 100.0;
+
+        // Create point light sources
+        let light0 = new PointLight('light0', new Vector3(1.0, 3.0, 5.0), scene);
+        light0.diffuse = new Color3(1.0, 0.2, 0.2);
+        light0.specular = new Color3(1.0, 0.2, 0.2);
+        current_scene.lights.push(light0);
+
+        let light1 = new PointLight('light1', new Vector3(0.0, 3.0, 0.0), scene);
+        light1.diffuse = new Color3(1.0, 1.0, 1.0);
+        light1.specular = new Color3(1.0, 1.0, 1.0);
+        current_scene.lights.push(light1);
+
+        // Create ground mesh
+        let white_texture = RawTexture.CreateRGBTexture(new Uint8Array([255, 255, 255]), 1, 1, scene);
+        let ground_heightmap = new Texture(BASE_URL + 'heightmaps/default.png', scene);
+        ground_mesh.scaling = new Vector3(20.0, 1.0, 20.0);
+        ground_mesh.metadata = {
+            mat_color: new Color3(0.10, 0.65, 0.15),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.0, 0.0, 0.0),
+            mat_shininess: 1,
+            texture_scale: new Vector2(1.0, 1.0),
+            height_scalar: 1.0,
+            //heightmap: ground_heightmap
+        }
+        ground_mesh.material = materials['ground_' + this.shading_alg];
+        
+        // Create other models
+        let box = CreateBox('box', {width: 5, height: 4, depth: 8}, scene);
+        box.position = new Vector3(0, 0, 0);
+        box.metadata = {
+            mat_color: new Color3(0.22, 0.17, 0.11),
+            mat_texture: white_texture,
+            mat_specular: new Color3(0.2, 0.2, 0.2),
+            mat_shininess: 2,
+            texture_scale: new Vector2(1.0, 1.0)
+        }
+        box.material = materials['illum' + this.shading_alg];
+        current_scene.models.push(box)
+
+    //    let poly = CreatePolygon('polygon', {shape: [new Vector3(0, 0, 0), new Vector3(5, 0, 0), new Vector3(2.5, 3, 0), new Vector3(0, 0, -5), new Vector3(5, 0, -5), new Vector3(2.5, 3, -5)]}, scene);
+    //    poly.position = new Vector3(0, 5, 0);
+    //    poly.metadata = {
+    //         mat_color: new Color3(0.22, 0.17, 0.11),
+    //         mat_texture: white_texture,
+    //         mat_specular: new Color3(0.2, 0.2, 0.2),
+    //         mat_shininess: 2,
+    //         texture_scale: new Vector2(1.0, 1.0)
+    //    }
+    //    poly.material = materials['illum' + this.shading_alg];
+    //    current_scene.models.push(poly);
+        
 
         // Animation function - called before each frame gets rendered
         scene.onBeforeRenderObservable.add(() => {
