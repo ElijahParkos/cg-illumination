@@ -24,10 +24,10 @@ void main() {
     // Pass vertex position onto the fragment shader
     model_position = world_pos;
     // Pass vertex normal onto the fragment shader
-    model_normal = normalize(mat3(world) * normal);;
+    model_normal = normalize(mat3(world) * normal);
     // Pass vertex texcoord onto the fragment shader
     model_uv = uv;
 
     // Transform and project vertex from 3D world-space to 2D screen-space
-    gl_Position = projection * view * world * vec4(position, 1.0);;
+    gl_Position = projection * view * world * vec4(position, 1.0);
 }

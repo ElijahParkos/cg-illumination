@@ -67,7 +67,7 @@ void main() {
 
     // We need to use the original position (rather than displaced) to calculate neighbor positions
     vec3 neighbor1 = vec3(original_world_pos.x + offset_x, original_world_pos.y + offset_y1, original_world_pos.z);
-    vec3 neighbor2 = vec3(original_world_pos.x, original_world_pos.y + offset_y2, original_world_pos.z + offset_z);; 
+    vec3 neighbor2 = vec3(original_world_pos.x, original_world_pos.y + offset_y2, original_world_pos.z + offset_z);
 
 
     vec3 tangent = neighbor1 - world_pos;
@@ -85,6 +85,6 @@ void main() {
     model_uv = uv;
 
     // Transform and project vertex from 3D world-space to 2D screen-space
-    gl_Position = projection * view * vec4(world_pos, 1.0);;
+    gl_Position = projection * view * vec4(world_pos, 1.0);
 }
 

@@ -30,12 +30,12 @@ void main() {
     vec3 light_col = light_colors[active_light];
 
     vec3 model_color = mat_color * texture(mat_texture, model_uv).rgb;
-
+    vec3 N = normalize(model_normal);
     vec3 L = normalize(light_pos - model_position);
     
-    float angle = dot(model_normal, L);
+    float angle = dot(N, L);
 
-    vec3 R = 2.0 * angle * model_normal - L;
+    vec3 R = 2.0 * angle * N - L;
 
     vec3 V = normalize(camera_position - model_position);
 
